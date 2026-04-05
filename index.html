@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ASCEND — Self-Improvement OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0a0a0a;
+  --bg2: #111111;
+  --bg3: #1a1a1a;
+  --bg4: #222222;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --accent: #e8ff00;
+  --accent2: #ff6b00;
+  --accent3: #00ff88;
+  --text: #ffffff;
+  --text2: #aaaaaa;
+  --text3: #555555;
+  --danger: #ff3b3b;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; }
+#app { min-height: 100vh; }
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ONBOARDING */
+#onboarding { background: var(--bg); padding: 2rem 1.5rem; align-items: center; justify-content: center; }
+.ob-wrap { max-width: 480px; width: 100%; }
+.ob-logo { font-family: var(--font-display); font-size: 3.5rem; letter-spacing: 4px; color: var(--accent); text-align: center; margin-bottom: 0.25rem; }
+.ob-tagline { text-align: center; color: var(--text3); font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 3rem; font-family: var(--font-mono); }
+.ob-step { display: none; }
+.ob-step.active { display: block; }
+.ob-q { font-family: var(--font-display); font-size: 2rem; letter-spacing: 2px; margin-bottom: 0.5rem; color: var(--text); line-height: 1.1; }
+.ob-sub { color: var(--text2); font-size: 0.85rem; margin-bottom: 2rem; }
+.ob-progress { display: flex; gap: 6px; margin-bottom: 2.5rem; }
+.ob-dot { height: 3px; flex: 1; background: var(--bg4); border-radius: 2px; transition: background 0.3s; }
+.ob-dot.done { background: var(--accent); }
+.ob-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 2rem; }
+.ob-option { padding: 14px 18px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 0.95rem; color: var(--text2); transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+.ob-option:hover { border-color: var(--border2); color: var(--text); }
+.ob-option.selected { border-color: var(--accent); color: var(--accent); background: rgba(232,255,0,0.06); }
+.ob-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+.ob-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 2rem; }
+.ob-goal { padding: 14px 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 0.85rem; color: var(--text2); transition: all 0.2s; text-align: center; }
+.ob-goal:hover { border-color: var(--border2); color: var(--text); }
+.ob-goal.selected { border-color: var(--accent3); color: var(--accent3); background: rgba(0,255,136,0.06); }
+.ob-goal-icon { font-size: 1.5rem; margin-bottom: 6px; }
+.btn-primary { width: 100%; padding: 16px; background: var(--accent); color: #000; border: none; border-radius: 10px; font-family: var(--font-display); font-size: 1.2rem; letter-spacing: 2px; cursor: pointer; transition: all 0.2s; outline: none; }
+.btn-primary:hover { background: #d4e800; transform: translateY(-1px); }
+.btn-primary:active { transform: scale(0.99); }
+.btn-secondary { width: 100%; padding: 14px; background: transparent; color: var(--text2); border: 1px solid var(--border); border-radius: 10px; font-family: var(--font-body); font-size: 0.9rem; cursor: pointer; transition: all 0.2s; margin-top: 10px; outline: none; }
+.btn-secondary:hover { border-color: var(--border2); color: var(--text); }
+
+/* SCORE REVEAL */
+#score-reveal { background: var(--bg); padding: 2rem 1.5rem; align-items: center; justify-content: center; text-align: center; }
+.sr-wrap { max-width: 420px; width: 100%; }
+.sr-title { font-family: var(--font-display); font-size: 1rem; letter-spacing: 4px; color: var(--text3); margin-bottom: 2rem; text-transform: uppercase; }
+.sr-score-ring { width: 180px; height: 180px; border-radius: 50%; border: 3px solid var(--bg4); margin: 0 auto 2rem; position: relative; display: flex; align-items: center; justify-content: center; background: var(--bg2); }
+.sr-score-val { font-family: var(--font-display); font-size: 4rem; letter-spacing: 2px; color: var(--accent); }
+.sr-score-label { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); background: var(--accent2); color: #fff; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 2px; padding: 4px 14px; border-radius: 20px; white-space: nowrap; }
+.sr-rank { font-family: var(--font-display); font-size: 2.5rem; letter-spacing: 4px; margin-bottom: 0.5rem; margin-top: 1rem; }
+.sr-desc { color: var(--text2); font-size: 0.85rem; margin-bottom: 2rem; line-height: 1.6; }
+.sr-bars { text-align: left; margin-bottom: 2rem; }
+.sr-bar-row { margin-bottom: 14px; }
+.sr-bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text2); margin-bottom: 6px; font-family: var(--font-mono); letter-spacing: 1px; }
+.sr-bar-track { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
+.sr-bar-fill { height: 100%; border-radius: 3px; }
+
+/* MAIN APP */
+#main-app { background: var(--bg); flex-direction: column; max-width: 480px; margin: 0 auto; width: 100%; min-height: 100vh; position: relative; }
+.app-header { padding: 1.25rem 1.5rem 0.75rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+.app-logo { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 3px; color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.xp-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent); letter-spacing: 1px; }
+.streak-badge { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent2); letter-spacing: 1px; }
+.nav-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg); overflow-x: auto; scrollbar-width: none; }
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab { padding: 10px 16px; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; font-family: var(--font-mono); color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none; outline: none; }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.nav-tab:hover:not(.active) { color: var(--text2); }
+.content-area { flex: 1; padding: 1.25rem 1.5rem; padding-bottom: 4rem; overflow-y: auto; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* DASHBOARD */
+.greeting { font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 0.25rem; line-height: 1.1; }
+.greeting-sub { color: var(--text2); font-size: 0.8rem; margin-bottom: 1.5rem; font-family: var(--font-mono); letter-spacing: 1px; }
+.ai-feedback-box { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 10px; padding: 14px 16px; margin-bottom: 1.5rem; }
+.ai-feedback-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 2px; color: var(--accent2); margin-bottom: 8px; text-transform: uppercase; }
+.ai-feedback-text { font-size: 0.9rem; line-height: 1.5; color: var(--text); }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.stat-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; }
+.stat-val { font-family: var(--font-display); font-size: 2rem; letter-spacing: 2px; line-height: 1; margin-bottom: 4px; }
+.stat-sub { font-size: 0.7rem; color: var(--text3); font-family: var(--font-mono); }
+.level-bar-wrap { margin-bottom: 1.5rem; }
+.level-bar-header { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text2); margin-bottom: 8px; letter-spacing: 1px; }
+.level-bar-track { height: 8px; background: var(--bg4); border-radius: 4px; overflow: hidden; }
+.level-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%); border-radius: 4px; transition: width 0.5s ease; }
+.section-title { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 3px; color: var(--text2); margin-bottom: 1rem; text-transform: uppercase; }
+
+/* TASKS */
+.time-block { margin-bottom: 1.75rem; }
+.time-block-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
+.time-block-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.time-block-name { font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 3px; text-transform: uppercase; color: var(--text2); }
+.time-block-time { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text3); margin-left: auto; }
+.task-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.task-card:hover { border-color: var(--border2); }
+.task-card.done { opacity: 0.55; border-color: var(--accent3); }
+.task-card.done::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent3); }
+.task-top { display: flex; align-items: flex-start; gap: 12px; }
+.task-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-top: 1px; font-size: 0.7rem; }
+.task-card.done .task-check { background: var(--accent3); border-color: var(--accent3); color: #000; }
+.task-title { font-size: 0.95rem; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.task-card.done .task-title { text-decoration: line-through; color: var(--text3); }
+.task-meta { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.task-tag { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1px; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; }
+.tag-fitness { background: rgba(255,107,0,0.15); color: var(--accent2); }
+.tag-focus { background: rgba(232,255,0,0.1); color: var(--accent); }
+.tag-social { background: rgba(0,255,136,0.1); color: var(--accent3); }
+.tag-discipline { background: rgba(180,100,255,0.15); color: #c084fc; }
+.tag-mindset { background: rgba(100,180,255,0.15); color: #7dd3fc; }
+.task-why { font-size: 0.78rem; color: var(--text3); line-height: 1.5; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; font-style: italic; }
+.task-xp { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); margin-left: auto; flex-shrink: 0; }
+.regen-btn { width: 100%; padding: 12px; background: transparent; border: 1px dashed var(--border2); border-radius: 10px; color: var(--text3); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 2px; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem; outline: none; }
+.regen-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* HABITS */
+.habit-form { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+.habit-input { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-family: var(--font-body); font-size: 0.85rem; outline: none; transition: border 0.2s; }
+.habit-input:focus { border-color: var(--accent); }
+.habit-add-btn { padding: 10px 18px; background: var(--accent); color: #000; border: none; border-radius: 8px; font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 1px; cursor: pointer; outline: none; }
+.habit-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+.habit-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.habit-name { font-size: 0.95rem; font-weight: 500; }
+.habit-streak { font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent2); letter-spacing: 1px; }
+.habit-week { display: flex; gap: 6px; margin-bottom: 10px; }
+.habit-day { flex: 1; height: 32px; border-radius: 6px; background: var(--bg4); border: 1px solid var(--border); cursor: pointer; font-family: var(--font-mono); font-size: 0.6rem; color: var(--text3); display: flex; align-items: center; justify-content: center; transition: all 0.2s; text-transform: uppercase; }
+.habit-day.done { background: rgba(0,255,136,0.15); border-color: var(--accent3); color: var(--accent3); }
+.habit-day.today { border-color: var(--accent); }
+.habit-pct { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); letter-spacing: 1px; }
+.habit-del { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 1rem; padding: 4px; transition: color 0.2s; }
+.habit-del:hover { color: var(--danger); }
+
+/* FOCUS */
+.focus-locked { position: fixed; inset: 0; background: #000; z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem; }
+.focus-locked.active { display: flex; }
+.focus-ring { width: 220px; height: 220px; border-radius: 50%; border: 2px solid var(--bg4); display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; position: relative; background: var(--bg); }
+.focus-ring-inner { width: 186px; height: 186px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.focus-time { font-family: var(--font-display); font-size: 4rem; letter-spacing: 4px; color: var(--accent); line-height: 1; }
+.focus-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 3px; color: var(--text3); text-transform: uppercase; margin-top: 6px; }
+.focus-title { font-family: var(--font-display); font-size: 2rem; letter-spacing: 4px; margin-bottom: 0.5rem; }
+.focus-subtitle { color: var(--text3); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 2.5rem; text-transform: uppercase; }
+.focus-durations { display: flex; gap: 10px; margin-bottom: 1.5rem; justify-content: center; }
+.dur-btn { padding: 10px 20px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; transition: all 0.2s; outline: none; letter-spacing: 1px; }
+.dur-btn.selected { border-color: var(--accent); color: var(--accent); background: rgba(232,255,0,0.08); }
+.dur-btn:hover:not(.selected) { border-color: var(--border2); color: var(--text); }
+.focus-start-btn { padding: 16px 48px; background: var(--accent); color: #000; border: none; border-radius: 10px; font-family: var(--font-display); font-size: 1.3rem; letter-spacing: 3px; cursor: pointer; outline: none; transition: all 0.2s; margin-bottom: 1rem; }
+.focus-start-btn:hover { background: #d4e800; }
+.focus-stop-btn { padding: 12px 36px; background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 10px; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 2px; cursor: pointer; outline: none; transition: all 0.2s; margin-top: 1.5rem; text-transform: uppercase; }
+.unlock-clicks { font-family: var(--font-display); font-size: 3rem; color: var(--accent); letter-spacing: 4px; margin: 1rem 0 0.25rem; }
+.unlock-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.5rem; }
+.focus-unlock-msg { margin-top: 1rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text3); letter-spacing: 2px; }
+
+/* MODULES */
+.module-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+.module-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+.module-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.module-icon { font-size: 1.75rem; margin-bottom: 10px; }
+.module-name { font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 2px; margin-bottom: 4px; text-transform: uppercase; }
+.module-desc { font-size: 0.72rem; color: var(--text3); line-height: 1.4; }
+.module-detail { display: none; }
+.module-detail.active { display: block; }
+.back-btn { display: flex; align-items: center; gap: 8px; background: none; border: none; color: var(--text2); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 2px; cursor: pointer; margin-bottom: 1.5rem; padding: 0; outline: none; text-transform: uppercase; }
+.back-btn:hover { color: var(--text); }
+.checklist-item { display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+.checklist-item:hover { border-color: var(--border2); }
+.checklist-item.checked { border-color: var(--accent3); opacity: 0.7; }
+.check-box { width: 20px; height: 20px; border: 2px solid var(--border2); border-radius: 5px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-size: 0.7rem; }
+.checklist-item.checked .check-box { background: var(--accent3); border-color: var(--accent3); color: #000; }
+.physique-input { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-family: var(--font-mono); font-size: 0.9rem; outline: none; width: 100%; margin-bottom: 10px; transition: border 0.2s; }
+.physique-input:focus { border-color: var(--accent); }
+.physique-label { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; display: block; }
+.outfit-option { padding: 12px 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--text2); transition: all 0.2s; margin-bottom: 8px; text-align: center; }
+.outfit-option:hover { border-color: var(--border2); color: var(--text); }
+.outfit-option.selected { border-color: var(--accent); color: var(--accent); background: rgba(232,255,0,0.05); }
+.feedback-result { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--accent2); border-radius: 10px; padding: 14px 16px; margin-top: 1.5rem; }
+.feedback-result-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 2px; color: var(--accent2); margin-bottom: 8px; text-transform: uppercase; }
+.feedback-result-text { font-size: 0.9rem; line-height: 1.6; color: var(--text); }
+.voice-phrase { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 16px; margin-bottom: 10px; text-align: center; }
+.voice-phrase-text { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 8px; }
+.voice-phrase-tip { font-size: 0.75rem; color: var(--text3); }
+
+/* LEADERBOARD */
+.lb-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; transition: all 0.2s; }
+.lb-row.you { border-color: var(--accent); background: rgba(232,255,0,0.04); }
+.lb-rank { font-family: var(--font-display); font-size: 1.1rem; letter-spacing: 1px; width: 28px; text-align: center; color: var(--text3); }
+.lb-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--bg4); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
+.lb-info { flex: 1; }
+.lb-name { font-size: 0.9rem; font-weight: 500; margin-bottom: 2px; }
+.lb-badge { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 1px; color: var(--text3); }
+.lb-xp { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); letter-spacing: 1px; }
+
+/* MISC */
+.toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #000; padding: 10px 20px; border-radius: 8px; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 1px; opacity: 0; transition: all 0.3s; z-index: 1000; white-space: nowrap; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.empty-state { text-align: center; padding: 2rem; color: var(--text3); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; }
+.physique-chart { height: 80px; background: var(--bg3); border-radius: 8px; margin: 1rem 0; display: flex; align-items: flex-end; padding: 8px; gap: 6px; overflow: hidden; }
+.chart-bar { flex: 1; background: linear-gradient(180deg, var(--accent) 0%, rgba(232,255,0,0.3) 100%); border-radius: 3px 3px 0 0; min-height: 4px; }
+.xp-anim { position: fixed; pointer-events: none; z-index: 2000; font-family: var(--font-display); font-size: 1.2rem; color: var(--accent); letter-spacing: 2px; animation: floatUp 1.2s ease-out forwards; }
+@keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-80px); } }
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="screen active">
+  <div class="ob-wrap">
+    <div class="ob-logo">ASCEND</div>
+    <div class="ob-tagline">Self-Improvement Operating System</div>
+    <div class="ob-progress" id="ob-progress"></div>
+    <div id="ob-steps"></div>
+  </div>
+</div>
+
+<!-- SCORE REVEAL -->
+<div id="score-reveal" class="screen">
+  <div class="sr-wrap">
+    <div class="sr-title">YOUR STARTING POINT</div>
+    <div class="sr-score-ring">
+      <div class="sr-score-val" id="sr-score">0</div>
+      <div class="sr-score-label" id="sr-rank-label">BEGINNER</div>
+    </div>
+    <div class="sr-rank" id="sr-rank-name" style="margin-top:2rem"></div>
+    <div class="sr-desc" id="sr-desc"></div>
+    <div class="sr-bars" id="sr-bars"></div>
+    <button class="btn-primary" onclick="enterApp()">BEGIN MY TRANSFORMATION</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="screen">
+  <div class="app-header">
+    <div class="app-logo">ASCEND</div>
+    <div class="header-right">
+      <div class="xp-badge" id="hdr-xp">0 XP</div>
+      <div class="streak-badge" id="hdr-streak">🔥 0</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('dashboard',this)">DASH</button>
+    <button class="nav-tab" onclick="switchTab('tasks',this)">PLAN</button>
+    <button class="nav-tab" onclick="switchTab('habits',this)">HABITS</button>
+    <button class="nav-tab" onclick="switchTab('focus',this)">FOCUS</button>
+    <button class="nav-tab" onclick="switchTab('modules',this)">MODULES</button>
+    <button class="nav-tab" onclick="switchTab('leaderboard',this)">BOARD</button>
+  </div>
+  <div class="content-area">
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="greeting" id="dash-greeting">WELCOME BACK</div>
+      <div class="greeting-sub" id="dash-date"></div>
+      <div class="ai-feedback-box">
+        <div class="ai-feedback-label">⚡ AI COACH</div>
+        <div class="ai-feedback-text" id="ai-feedback">Assessing your performance...</div>
+      </div>
+      <div class="level-bar-wrap">
+        <div class="level-bar-header">
+          <span id="dash-level">LEVEL 1 — BEGINNER</span>
+          <span id="dash-xp-progress">0 / 100 XP</span>
+        </div>
+        <div class="level-bar-track">
+          <div class="level-bar-fill" id="dash-xp-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Score</div>
+          <div class="stat-val" id="dash-score" style="color:var(--accent)">0</div>
+          <div class="stat-sub">OVERALL</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Streak</div>
+          <div class="stat-val" id="dash-streak" style="color:var(--accent2)">0</div>
+          <div class="stat-sub">DAYS</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tasks Done</div>
+          <div class="stat-val" id="dash-tasks" style="color:var(--accent3)">0</div>
+          <div class="stat-sub">ALL TIME</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">XP Total</div>
+          <div class="stat-val" id="dash-total-xp" style="color:#c084fc">0</div>
+          <div class="stat-sub">XP EARNED</div>
+        </div>
+      </div>
+      <div class="section-title">STRENGTHS & WEAKNESSES</div>
+      <div id="dash-sw"></div>
+    </div>
+
+    <!-- TASKS -->
+    <div id="tab-tasks" class="tab-panel">
+      <div class="section-title">TODAY'S PLAN</div>
+      <div id="tasks-container"></div>
+      <button class="regen-btn" onclick="generateTasks()">↺ REGENERATE TODAY'S PLAN</button>
+    </div>
+
+    <!-- HABITS -->
+    <div id="tab-habits" class="tab-panel">
+      <div class="section-title">HABIT TRACKER</div>
+      <div class="habit-form">
+        <input class="habit-input" id="habit-input" placeholder="Add a habit..." maxlength="40" />
+        <button class="habit-add-btn" onclick="addHabit()">ADD</button>
+      </div>
+      <div id="habits-list"></div>
+    </div>
+
+    <!-- FOCUS -->
+    <div id="tab-focus" class="tab-panel">
+      <div class="section-title">FOCUS MODE</div>
+      <div style="text-align:center;padding:1rem 0;">
+        <div class="focus-ring" style="margin:0 auto 1.5rem;">
+          <div class="focus-ring-inner">
+            <div class="focus-time" id="focus-display">25:00</div>
+            <div class="focus-label" id="focus-status-label">READY</div>
+          </div>
+        </div>
+        <div class="focus-durations">
+          <button class="dur-btn selected" onclick="setDuration(25,this)">25 MIN</button>
+          <button class="dur-btn" onclick="setDuration(45,this)">45 MIN</button>
+          <button class="dur-btn" onclick="setDuration(60,this)">60 MIN</button>
+        </div>
+        <button class="focus-start-btn" onclick="startFocus()">START SESSION</button>
+        <div style="color:var(--text3);font-size:0.75rem;font-family:var(--font-mono);letter-spacing:1px;margin-top:1rem;">
+          Screen locks during session. No distractions. No excuses.
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULES -->
+    <div id="tab-modules" class="tab-panel">
+      <div id="modules-home">
+        <div class="section-title">IMPROVEMENT MODULES</div>
+        <div class="module-grid">
+          <div class="module-card" onclick="openModule('physique')">
+            <div class="module-icon">💪</div>
+            <div class="module-name">Physique</div>
+            <div class="module-desc">Track weight & body composition over time</div>
+          </div>
+          <div class="module-card" onclick="openModule('outfit')">
+            <div class="module-icon">👔</div>
+            <div class="module-name">Outfit</div>
+            <div class="module-desc">Rate your style, receive honest feedback</div>
+          </div>
+          <div class="module-card" onclick="openModule('posture')">
+            <div class="module-icon">🧍</div>
+            <div class="module-name">Posture</div>
+            <div class="module-desc">Daily posture alignment checklist</div>
+          </div>
+          <div class="module-card" onclick="openModule('voice')">
+            <div class="module-icon">🎤</div>
+            <div class="module-name">Voice</div>
+            <div class="module-desc">Confidence script practice</div>
+          </div>
+        </div>
+      </div>
+      <div id="module-physique" class="module-detail">
+        <button class="back-btn" onclick="closeModule('physique')">← BACK</button>
+        <div class="section-title">PHYSIQUE TRACKER</div>
+        <label class="physique-label">Weight (kg)</label>
+        <input class="physique-input" type="number" id="phy-weight" placeholder="e.g. 80" />
+        <label class="physique-label">Body Fat %</label>
+        <input class="physique-input" type="number" id="phy-bf" placeholder="e.g. 18" />
+        <button class="btn-primary" onclick="logPhysique()" style="margin-top:0.5rem;">LOG ENTRY</button>
+        <div class="physique-chart" id="phy-chart"></div>
+        <div id="phy-log"></div>
+      </div>
+      <div id="module-outfit" class="module-detail">
+        <button class="back-btn" onclick="closeModule('outfit')">← BACK</button>
+        <div class="section-title">OUTFIT RATER</div>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1rem;">Assess your current fit honestly:</p>
+        <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:2px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;">Fit Quality</p>
+        <div id="outfit-fit">
+          <div class="outfit-option" onclick="selectOutfit('fit','bad',this)">Baggy / Ill-fitting</div>
+          <div class="outfit-option" onclick="selectOutfit('fit','ok',this)">Decent / Average</div>
+          <div class="outfit-option" onclick="selectOutfit('fit','good',this)">Sharp / Tailored</div>
+        </div>
+        <p style="font-family:var(--font-mono);font-size:0.7rem;letter-spacing:2px;color:var(--text3);margin:1rem 0 8px;text-transform:uppercase;">Color Coordination</p>
+        <div id="outfit-color">
+          <div class="outfit-option" onclick="selectOutfit('color','bad',this)">Clashing / Random</div>
+          <div class="outfit-option" onclick="selectOutfit('color','good',this)">Coordinated / Clean</div>
+        </div>
+        <button class="btn-primary" onclick="rateOutfit()" style="margin-top:1rem;">GET FEEDBACK</button>
+        <div id="outfit-result"></div>
+      </div>
+      <div id="module-posture" class="module-detail">
+        <button class="back-btn" onclick="closeModule('posture')">← BACK</button>
+        <div class="section-title">POSTURE CHECK</div>
+        <div id="posture-list"></div>
+        <div id="posture-result" style="margin-top:1rem;"></div>
+      </div>
+      <div id="module-voice" class="module-detail">
+        <button class="back-btn" onclick="closeModule('voice')">← BACK</button>
+        <div class="section-title">VOICE PRACTICE</div>
+        <p style="color:var(--text2);font-size:0.85rem;margin-bottom:1.5rem;">Read each phrase aloud. Slow. Deliberate. From the chest.</p>
+        <div id="voice-phrases"></div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div id="tab-leaderboard" class="tab-panel">
+      <div class="section-title">GLOBAL RANKINGS</div>
+      <div id="leaderboard-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOCUS LOCK OVERLAY -->
+<div class="focus-locked" id="focus-locked">
+  <div class="focus-title">LOCKED IN</div>
+  <div class="focus-subtitle">DEEP WORK SESSION ACTIVE</div>
+  <div class="focus-ring">
+    <div class="focus-ring-inner">
+      <div class="focus-time" id="focus-locked-display">25:00</div>
+      <div class="focus-label">REMAINING</div>
+    </div>
+  </div>
+  <div id="unlock-section">
+    <div class="unlock-clicks" id="unlock-count">20</div>
+    <div class="unlock-sub">PUSH-UPS TO UNLOCK</div>
+    <button class="btn-primary" style="max-width:220px;margin:0 auto;display:block;" onclick="doUnlockClick()">TAP = 1 PUSH-UP</button>
+  </div>
+  <button class="focus-stop-btn" id="focus-stop-btn" style="display:none;" onclick="stopFocus(false)">END SESSION</button>
+  <div class="focus-unlock-msg" id="focus-unlock-msg">Complete all push-ups to unlock early exit</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const TASK_DB = [
+  {id:'t1',title:'5km Morning Run',cat:'fitness',dur:'35 min',why:'Cardiovascular base is the foundation of physical dominance. You cannot build a strong structure on a weak engine.',xp:15},
+  {id:'t2',title:'Cold Shower Protocol',cat:'discipline',dur:'5 min',why:'Cold exposure trains mental toughness. The man who does hard things first thing owns the rest of his day.',xp:10},
+  {id:'t3',title:'Push-Up Ladder — 100 Reps',cat:'fitness',dur:'15 min',why:'Upper body strength signals status and dominance. Do not negotiate with comfort.',xp:12},
+  {id:'t4',title:'No Phone First Hour',cat:'discipline',dur:'60 min',why:'Your morning belongs to you before it belongs to the world. Protect that window at all costs.',xp:10},
+  {id:'t5',title:'Read 20 Pages',cat:'mindset',dur:'25 min',why:'Knowledge compounds invisibly. 20 pages daily is 18 books a year. Most men read zero.',xp:10},
+  {id:'t6',title:'Protein-First Meal',cat:'fitness',dur:'10 min',why:'Eat for your goals, not your cravings. Protein drives muscle repair and kills hunger.',xp:8},
+  {id:'t7',title:'Sustained Eye Contact Practice',cat:'social',dur:'5 min',why:'Direct, calm eye contact is one of the most powerful non-verbal signals of confidence.',xp:8},
+  {id:'t8',title:'90-Minute Deep Work Block',cat:'focus',dur:'90 min',why:'One hour of zero-distraction work produces more than four unfocused hours. Protect this block.',xp:20},
+  {id:'t9',title:'Walk & Think Session',cat:'mindset',dur:'20 min',why:'Physical movement unblocks creative and strategic thinking. Your best ideas come when you move.',xp:8},
+  {id:'t10',title:'Gratitude & Win Log',cat:'mindset',dur:'5 min',why:'Gratitude rewires your default mental state toward abundance. Track what is working.',xp:6},
+  {id:'t11',title:'Wardrobe Intentionality',cat:'social',dur:'10 min',why:'Appearance is the first message you send before speaking. Make it deliberate.',xp:8},
+  {id:'t12',title:'Squat Protocol — 3 Sets',cat:'fitness',dur:'20 min',why:'Compound lifts build the physique that commands respect. Legs are non-negotiable.',xp:12},
+  {id:'t13',title:'Finance & Expense Review',cat:'discipline',dur:'10 min',why:'What you measure improves. Men who track their money accumulate it.',xp:8},
+  {id:'t14',title:'Skill Investment Block',cat:'focus',dur:'45 min',why:'Forty-five minutes daily in a high-value skill. Compounded over years, this separates you from everyone.',xp:12},
+  {id:'t15',title:'Talk to One Stranger',cat:'social',dur:'5 min',why:'Social confidence is a muscle. Train it or watch it atrophy. No reps, no growth.',xp:15},
+  {id:'t16',title:'Journaling Session',cat:'mindset',dur:'10 min',why:'Self-reflection creates self-awareness. Know yourself completely before trying to change others.',xp:8},
+  {id:'t17',title:'Posture Reset Check',cat:'discipline',dur:'2 min',why:'Posture affects testosterone levels, confidence, and how every person in the room reads you.',xp:6},
+  {id:'t18',title:'10-Minute Meditation',cat:'mindset',dur:'10 min',why:'Mental clarity is a competitive advantage. Most men have minds like static — train yours.',xp:10},
+  {id:'t19',title:'Pull-Up Sets',cat:'fitness',dur:'15 min',why:'Pull-ups build the V-taper that makes everything look better. No machine replaces them.',xp:12},
+  {id:'t20',title:'Evening Performance Review',cat:'discipline',dur:'10 min',why:'What worked. What failed. What changes tomorrow. Men who review improve.',xp:8},
+  {id:'t21',title:'Pitch & Persuasion Practice',cat:'social',dur:'15 min',why:'The ability to persuade is the highest-income skill on earth. Practice it daily.',xp:10},
+  {id:'t22',title:'Visualisation — 8 Minutes',cat:'mindset',dur:'8 min',why:'Elite performers rehearse success mentally before it happens physically. This is not optional.',xp:8},
+  {id:'t23',title:'3L Hydration Protocol',cat:'fitness',dur:'all day',why:'Dehydration kills energy, cognitive performance, and skin quality. Most men are chronically dehydrated.',xp:6},
+  {id:'t24',title:'1-Hour Digital Detox',cat:'discipline',dur:'60 min',why:'Social media is engineered to steal your attention. Reclaim your dopamine system.',xp:10},
+  {id:'t25',title:'Plank Protocol — 3 Rounds',cat:'fitness',dur:'10 min',why:'Core strength is the base of every athletic movement. Do not skip it.',xp:10},
+  {id:'t26',title:'One Hard Conversation',cat:'social',dur:'15 min',why:'Avoiding difficult conversations keeps you weak. Confront what needs to be addressed.',xp:15},
+  {id:'t27',title:'Learn One New Concept',cat:'mindset',dur:'20 min',why:'Curiosity compounds. A man who learns daily outpaces one who stopped years ago.',xp:8},
+  {id:'t28',title:'Income Review — 5 Min',cat:'discipline',dur:'5 min',why:'Know your numbers. Know your value. Know what you are worth and what to change.',xp:6},
+];
+
+const VOICE_PHRASES = [
+  {text:'"I am exactly where I need to be."',tip:'Slow and measured. Hold a 3-second pause at the end.'},
+  {text:'"I handle difficult things with ease."',tip:'Project from the chest, not the throat.'},
+  {text:'"I am the type of man people respect."',tip:'Chin level. Look at yourself in the mirror.'},
+  {text:'"No circumstance controls my internal state."',tip:'Command tone. Not asking — stating.'},
+  {text:'"I build. I grow. I execute."',tip:'Short punchy delivery. Full stop energy.'},
+  {text:'"My silence communicates confidence."',tip:'Say it slowly. Then hold silence for 5 seconds. Sit with it.'},
+  {text:'"I do what I said I would do."',tip:'This one matters most. Say it with weight.'},
+];
+
+const POSTURE_CHECKS = [
+  'Shoulders pulled back and down — not rounded forward',
+  'Head aligned directly over spine, not jutting forward',
+  'Chest open and expanded, not collapsed inward',
+  'Core gently braced, not slack',
+  'Feet hip-width apart, weight evenly balanced',
+  'Chin level — not tilted up or tucked down',
+];
+
+const LEADERBOARD_FAKES = [
+  {name:'Marcus R.',initials:'MR',level:9,xp:8420,badge:'ELITE'},
+  {name:'Dion K.',initials:'DK',level:8,xp:7100,badge:'ELITE'},
+  {name:'Alex T.',initials:'AT',level:7,xp:5890,badge:'DISCIPLINED'},
+  {name:'Jordan S.',initials:'JS',level:6,xp:4320,badge:'DISCIPLINED'},
+  {name:'Kai L.',initials:'KL',level:5,xp:3100,badge:'FOCUSED'},
+  {name:'Ryan M.',initials:'RM',level:4,xp:2200,badge:'FOCUSED'},
+  {name:'Chris B.',initials:'CB',level:3,xp:1400,badge:'BEGINNER'},
+  {name:'Noah P.',initials:'NP',level:2,xp:700,badge:'BEGINNER'},
+];
+
+// ===== STATE =====
+let state = {};
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem('ascend_v2') || '{}'); } catch(e) { state = {}; }
+  const defaults = {xp:0,level:1,streak:0,tasksTotal:0,habits:[],tasks:[],tasksDate:'',physiqueLogs:[],score:0,goals:[],fitnessLevel:1,confidenceLevel:1,postureChecks:{},outfitSel:{},onboarded:false};
+  Object.keys(defaults).forEach(k => { if(state[k] === undefined) state[k] = defaults[k]; });
+}
+
+function saveState() { localStorage.setItem('ascend_v2', JSON.stringify(state)); }
+
+function getLevelFromXP(xp) { return Math.min(10, Math.floor(xp/100)+1); }
+function getXPInLevel(xp) { return xp%100; }
+function getRankFromLevel(level) {
+  if(level<=2) return {name:'BEGINNER',color:'#aaaaaa'};
+  if(level<=4) return {name:'FOCUSED',color:'#7dd3fc'};
+  if(level<=7) return {name:'DISCIPLINED',color:'#e8ff00'};
+  return {name:'ELITE',color:'#ff6b00'};
+}
+function getScoreRank(score) {
+  if(score<25) return {name:'BEGINNER',color:'#aaaaaa'};
+  if(score<50) return {name:'FOCUSED',color:'#7dd3fc'};
+  if(score<75) return {name:'DISCIPLINED',color:'#e8ff00'};
+  return {name:'ELITE',color:'#ff6b00'};
+}
+
+// ===== ONBOARDING =====
+const OB_STEPS = [
+  {q:'What is your current fitness level?',sub:'Be honest. This calibrates your starting plan.',key:'fitnessLevel',type:'single',
+    options:[{icon:'🪑',label:'Sedentary — I barely move'},{icon:'🚶',label:'Light — Some walks or activity'},{icon:'🏃',label:'Moderate — Train 2–3x per week'},{icon:'💪',label:'Athletic — Train 5+ times per week'}]},
+  {q:'How confident are you socially?',sub:'Rate your social confidence right now.',key:'confidenceLevel',type:'single',
+    options:[{icon:'😰',label:'Low — I avoid most situations'},{icon:'😐',label:'Average — OK in familiar settings'},{icon:'😊',label:'Good — Comfortable in most places'},{icon:'😎',label:'High — I own any room I enter'}]},
+  {q:'What do you want to improve?',sub:'Select all that apply. Your plan adapts to this.',key:'goals',type:'multi',
+    options:[{icon:'💪',label:'Gym & Physique'},{icon:'🗣️',label:'Social Skills'},{icon:'🧠',label:'Discipline & Habits'},{icon:'💰',label:'Money & Career'},{icon:'👔',label:'Style & Appearance'}]},
+];
+
+let obAnswers = {};
+let obStep = 0;
+
+function initOnboarding() {
+  const prog = document.getElementById('ob-progress');
+  prog.innerHTML = OB_STEPS.map((_,i)=>`<div class="ob-dot" id="ob-dot-${i}"></div>`).join('');
+  renderObStep();
+}
+
+function renderObStep() {
+  const container = document.getElementById('ob-steps');
+  const step = OB_STEPS[obStep];
+  for(let i=0;i<OB_STEPS.length;i++) {
+    const dot = document.getElementById(`ob-dot-${i}`);
+    if(dot) dot.classList.toggle('done', i<=obStep);
+  }
+  if(step.type==='single') {
+    container.innerHTML = `<div class="ob-step active">
+      <div class="ob-q">${step.q}</div>
+      <div class="ob-sub">${step.sub}</div>
+      <div class="ob-options">
+        ${step.options.map((o,i)=>`<div class="ob-option" onclick="selectSingle('${step.key}',${i+1},this)"><span class="ob-icon">${o.icon}</span>${o.label}</div>`).join('')}
+      </div>
+      <button class="btn-primary" onclick="nextObStep()">CONTINUE</button>
+      ${obStep>0?`<button class="btn-secondary" onclick="prevObStep()">BACK</button>`:''}
+    </div>`;
+  } else {
+    container.innerHTML = `<div class="ob-step active">
+      <div class="ob-q">${step.q}</div>
+      <div class="ob-sub">${step.sub}</div>
+      <div class="ob-goals">
+        ${step.options.map((o,i)=>`<div class="ob-goal" onclick="toggleGoal(${i},this)"><div class="ob-goal-icon">${o.icon}</div>${o.label}</div>`).join('')}
+      </div>
+      <button class="btn-primary" onclick="nextObStep()">CONTINUE</button>
+      <button class="btn-secondary" onclick="prevObStep()">BACK</button>
+    </div>`;
+  }
+}
+
+function selectSingle(key,val,el) {
+  obAnswers[key]=val;
+  el.closest('.ob-options').querySelectorAll('.ob-option').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleGoal(idx,el) {
+  if(!obAnswers.goals) obAnswers.goals=[];
+  if(obAnswers.goals.includes(idx)) { obAnswers.goals=obAnswers.goals.filter(g=>g!==idx); el.classList.remove('selected'); }
+  else { obAnswers.goals.push(idx); el.classList.add('selected'); }
+}
+
+function nextObStep() {
+  const step = OB_STEPS[obStep];
+  if(step.type==='single'&&!obAnswers[step.key]) { showToast('SELECT AN OPTION TO CONTINUE'); return; }
+  if(step.type==='multi'&&(!obAnswers.goals||!obAnswers.goals.length)) { showToast('SELECT AT LEAST ONE GOAL'); return; }
+  if(obStep<OB_STEPS.length-1) { obStep++; renderObStep(); } else { finishOnboarding(); }
+}
+
+function prevObStep() { if(obStep>0){obStep--;renderObStep();} }
+
+function finishOnboarding() {
+  const fit = obAnswers.fitnessLevel||1;
+  const conf = obAnswers.confidenceLevel||1;
+  const goalCount = (obAnswers.goals||[]).length;
+  const score = Math.max(8, Math.min(55, Math.round((fit-1)*12+(conf-1)*12+goalCount*4+8)));
+  state.fitnessLevel=fit; state.confidenceLevel=conf; state.goals=obAnswers.goals||[]; state.score=score; state.onboarded=true;
+  saveState();
+  showScoreReveal(score);
+}
+
+function showScoreReveal(score) {
+  switchScreen('score-reveal');
+  const rank = getScoreRank(score);
+  document.getElementById('sr-rank-label').textContent = rank.name;
+  document.getElementById('sr-rank-name').textContent = rank.name;
+  document.getElementById('sr-rank-name').style.color = rank.color;
+  let count=0;
+  const iv = setInterval(()=>{ count=Math.min(count+2,score); document.getElementById('sr-score').textContent=count; if(count>=score)clearInterval(iv); },30);
+  const descs = {
+    'BEGINNER':'You are starting from the foundation. Most men never begin. You just did. The real work starts now.',
+    'FOCUSED':'Some base exists. But your habits are inconsistent. This system will lock you in and force accountability.',
+    'DISCIPLINED':'Solid foundation. You know what works. Now we eliminate what does not and sharpen every edge.',
+    'ELITE':'You already operate at a high level. This system will push you into territory most men never reach.'
+  };
+  document.getElementById('sr-desc').textContent = descs[rank.name]||descs['BEGINNER'];
+  const cats=['FITNESS','CONFIDENCE','DISCIPLINE','MINDSET'];
+  const vals=[Math.round((state.fitnessLevel/4)*100),Math.round((state.confidenceLevel/4)*100),Math.round(score*0.65+10),Math.round(score*0.55+15)];
+  const colors=['#ff6b00','#00ff88','#e8ff00','#c084fc'];
+  document.getElementById('sr-bars').innerHTML = cats.map((c,i)=>`
+    <div class="sr-bar-row">
+      <div class="sr-bar-label"><span>${c}</span><span>${vals[i]}%</span></div>
+      <div class="sr-bar-track"><div class="sr-bar-fill" style="width:${vals[i]}%;background:${colors[i]};"></div></div>
+    </div>`).join('');
+}
+
+function enterApp() { switchScreen('main-app'); initApp(); }
+
+// ===== MAIN APP =====
+let focusDuration=25, focusTimer=null, focusRemaining=0, unlockLeft=20;
+const outfitSel={};
+
+function initApp() {
+  updateHeaderStats(); renderDashboard(); renderHabits(); renderVoicePhrases(); renderPostureChecks(); renderLeaderboard(); renderPhysiqueLog();
+  const today=new Date().toDateString();
+  if(state.tasksDate!==today) generateTasks(); else renderTasks();
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+  document.getElementById('dash-greeting').textContent = getGreeting();
+  document.getElementById('habit-input').addEventListener('keydown',e=>{ if(e.key==='Enter') addHabit(); });
+}
+
+function getGreeting() {
+  const h=new Date().getHours();
+  if(h<12) return 'GOOD MORNING';
+  if(h<17) return 'GOOD AFTERNOON';
+  return 'GOOD EVENING';
+}
+
+function updateHeaderStats() {
+  state.level=getLevelFromXP(state.xp);
+  document.getElementById('hdr-xp').textContent=state.xp+' XP';
+  document.getElementById('hdr-streak').textContent='🔥 '+state.streak;
+}
+
+function renderDashboard() {
+  state.level=getLevelFromXP(state.xp);
+  const xpInLvl=getXPInLevel(state.xp);
+  const rankInfo=getRankFromLevel(state.level);
+  document.getElementById('dash-score').textContent=state.score;
+  document.getElementById('dash-streak').textContent=state.streak;
+  document.getElementById('dash-tasks').textContent=state.tasksTotal;
+  document.getElementById('dash-total-xp').textContent=state.xp;
+  document.getElementById('dash-level').textContent=`LEVEL ${state.level} — ${rankInfo.name}`;
+  document.getElementById('dash-xp-progress').textContent=`${xpInLvl} / 100 XP`;
+  document.getElementById('dash-xp-bar').style.width=xpInLvl+'%';
+  document.getElementById('ai-feedback').textContent=generateAIFeedback();
+  renderSW();
+}
+
+function generateAIFeedback() {
+  const s=state.streak, l=state.level, done=(state.tasks||[]).filter(t=>t.done).length, total=(state.tasks||[]).length;
+  const pool=[];
+  if(s===0) pool.push("You have no streak yet. That changes today. No more zero days.");
+  else if(s<3) pool.push(`${s}-day streak. Barely started. Do not let it die before it begins.`);
+  else if(s<7) pool.push(`${s} days of consistency. You are building real momentum. Guard it.`);
+  else if(s<14) pool.push(`${s}-day streak. This is where most men quit. You are still here. Keep going.`);
+  else pool.push(`${s} days. You have become the type of man who shows up. This is who you are now.`);
+  if(l>=8) pool.push("Level "+l+". You are operating where most men never get. Stay relentless.");
+  else if(l>=5) pool.push("Mid-level progress. Respectable foundation. Now push harder.");
+  else pool.push("Level "+l+". You are in the building phase. Every rep counts.");
+  if(total>0&&done===0) pool.push("Zero tasks completed today. That is unacceptable. Open the plan. Execute.");
+  else if(total>0&&done===total) pool.push("Full plan completed. This is what elite performance looks like. Do it again tomorrow.");
+  else if(total>0) pool.push(`${done} of ${total} tasks done. Finish what you started.`);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function renderSW() {
+  const fit=state.fitnessLevel||1, conf=state.confidenceLevel||1;
+  const strengths=[], weaknesses=[];
+  if(fit>=3) strengths.push('Physical Conditioning'); else weaknesses.push('Physical Fitness');
+  if(conf>=3) strengths.push('Social Presence'); else weaknesses.push('Social Confidence');
+  if(state.streak>=7) strengths.push('Daily Consistency'); else weaknesses.push('Habit Consistency');
+  if(state.level>=5) strengths.push('Discipline Level'); else weaknesses.push('Discipline Formation');
+  if(state.tasksTotal>=20) strengths.push('Task Execution'); else weaknesses.push('Task Completion Rate');
+  document.getElementById('dash-sw').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:rgba(0,255,136,0.05);border:1px solid rgba(0,255,136,0.2);border-radius:10px;padding:12px;">
+        <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:2px;color:var(--accent3);margin-bottom:8px;text-transform:uppercase;">Strengths</div>
+        ${strengths.length?strengths.map(s=>`<div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">✓ ${s}</div>`).join(''):'<div style="font-size:0.78rem;color:var(--text3);">Complete tasks to build strengths</div>'}
+      </div>
+      <div style="background:rgba(255,59,59,0.05);border:1px solid rgba(255,59,59,0.2);border-radius:10px;padding:12px;">
+        <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:2px;color:var(--danger);margin-bottom:8px;text-transform:uppercase;">To Improve</div>
+        ${weaknesses.slice(0,3).map(w=>`<div style="font-size:0.8rem;color:var(--text2);margin-bottom:4px;">△ ${w}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ===== TASKS =====
+function generateTasks() {
+  const shuffled=[...TASK_DB].sort(()=>Math.random()-0.5);
+  const pick=(n)=>shuffled.splice(0,n);
+  const morning=pick(3).map(t=>({...t,done:false,block:'morning'}));
+  const afternoon=pick(4).map(t=>({...t,done:false,block:'afternoon'}));
+  const evening=pick(3).map(t=>({...t,done:false,block:'evening'}));
+  state.tasks=[...morning,...afternoon,...evening];
+  state.tasksDate=new Date().toDateString();
+  saveState(); renderTasks();
+}
+
+function renderTasks() {
+  const blocks=[
+    {name:'MORNING',key:'morning',dot:'var(--accent)',time:'6:00 — 9:00 AM'},
+    {name:'AFTERNOON',key:'afternoon',dot:'var(--accent2)',time:'12:00 — 5:00 PM'},
+    {name:'EVENING',key:'evening',dot:'#c084fc',time:'7:00 — 10:00 PM'},
+  ];
+  document.getElementById('tasks-container').innerHTML=blocks.map(b=>{
+    const tasks=(state.tasks||[]).filter(t=>t.block===b.key);
+    return `<div class="time-block">
+      <div class="time-block-header">
+        <div class="time-block-dot" style="background:${b.dot}"></div>
+        <div class="time-block-name">${b.name}</div>
+        <div class="time-block-time">${b.time}</div>
+      </div>
+      ${tasks.map(t=>`
+        <div class="task-card ${t.done?'done':''}" onclick="toggleTask('${t.id}')">
+          <div class="task-top">
+            <div class="task-check">${t.done?'✓':''}</div>
+            <div style="flex:1;">
+              <div class="task-title">${t.title}</div>
+              <div class="task-meta">
+                <span class="task-tag tag-${t.cat}">${t.cat.toUpperCase()}</span>
+                <span class="task-tag" style="background:var(--bg4);color:var(--text3);">⏱ ${t.dur}</span>
+                <span class="task-xp">${t.done?'✓ DONE':'+'+t.xp+' XP'}</span>
+              </div>
+              <div class="task-why">${t.why}</div>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function toggleTask(taskId) {
+  const task=(state.tasks||[]).find(t=>t.id===taskId);
+  if(!task) return;
+  if(!task.done) {
+    task.done=true; state.xp+=task.xp; state.tasksTotal++; state.score=Math.min(100,state.score+1);
+    const oldL=state.level; state.level=getLevelFromXP(state.xp);
+    if(state.level>oldL) { showToast('LEVEL UP — YOU ARE NOW LEVEL '+state.level); }
+    else { showToast('+'+task.xp+' XP — TASK COMPLETE'); }
+    spawnXP('+'+task.xp+' XP');
+    if((state.tasks||[]).every(t=>t.done)) { state.streak++; saveState(); showToast('ALL TASKS DONE — STREAK: '+state.streak+' DAYS 🔥'); }
+  } else {
+    task.done=false; state.xp=Math.max(0,state.xp-task.xp); state.tasksTotal=Math.max(0,state.tasksTotal-1); state.score=Math.max(0,state.score-1);
+  }
+  saveState(); renderTasks(); updateHeaderStats(); renderDashboard();
+}
+
+function spawnXP(text) {
+  const el=document.createElement('div'); el.className='xp-anim'; el.textContent=text;
+  el.style.left=(Math.random()*50+25)+'%'; el.style.top='35%';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),1300);
+}
+
+// ===== HABITS =====
+function addHabit() {
+  const inp=document.getElementById('habit-input'); const name=inp.value.trim();
+  if(!name) return;
+  state.habits.push({id:Date.now().toString(),name,streak:0,days:Array(7).fill(false)});
+  inp.value=''; saveState(); renderHabits(); showToast('HABIT ADDED — START TODAY');
+}
+
+function toggleHabitDay(habitId,dayIdx) {
+  const h=state.habits.find(h=>h.id===habitId); if(!h) return;
+  h.days[dayIdx]=!h.days[dayIdx]; h.streak=h.days.filter(Boolean).length;
+  saveState(); renderHabits();
+}
+
+function deleteHabit(habitId,e) {
+  e.stopPropagation(); state.habits=state.habits.filter(h=>h.id!==habitId); saveState(); renderHabits();
+}
+
+function renderHabits() {
+  const c=document.getElementById('habits-list');
+  if(!state.habits.length) { c.innerHTML='<div class="empty-state">No habits tracked yet.<br>Add your first habit above.</div>'; return; }
+  const days=['M','T','W','T','F','S','S'];
+  const todayAdj=(new Date().getDay()+6)%7;
+  c.innerHTML=state.habits.map(h=>{
+    const pct=Math.round((h.days.filter(Boolean).length/7)*100);
+    return `<div class="habit-card">
+      <div class="habit-top">
+        <div class="habit-name">${h.name}</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="habit-streak">🔥 ${h.streak}d</div>
+          <button class="habit-del" onclick="deleteHabit('${h.id}',event)">✕</button>
+        </div>
+      </div>
+      <div class="habit-week">
+        ${days.map((d,i)=>`<div class="habit-day ${h.days[i]?'done':''} ${i===todayAdj?'today':''}" onclick="toggleHabitDay('${h.id}',${i})">${d}</div>`).join('')}
+      </div>
+      <div class="habit-pct">${pct}% THIS WEEK</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== FOCUS =====
+function setDuration(mins,el) {
+  focusDuration=mins;
+  document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('selected')); el.classList.add('selected');
+  document.getElementById('focus-display').textContent=fmtTime(mins*60);
+}
+
+function fmtTime(secs) { return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0'); }
+
+function startFocus() {
+  focusRemaining=focusDuration*60; unlockLeft=20;
+  document.getElementById('focus-locked').classList.add('active');
+  document.getElementById('focus-stop-btn').style.display='none';
+  document.getElementById('unlock-section').style.display='block';
+  document.getElementById('unlock-count').textContent=unlockLeft;
+  document.getElementById('focus-unlock-msg').textContent='Complete all push-ups to unlock early exit';
+  updateFocusDisplays();
+  focusTimer=setInterval(()=>{ focusRemaining--; updateFocusDisplays(); if(focusRemaining<=0){clearInterval(focusTimer);stopFocus(true);} },1000);
+}
+
+function updateFocusDisplays() {
+  const t=fmtTime(focusRemaining);
+  document.getElementById('focus-locked-display').textContent=t;
+  document.getElementById('focus-display').textContent=t;
+}
+
+function doUnlockClick() {
+  unlockLeft--; document.getElementById('unlock-count').textContent=Math.max(0,unlockLeft);
+  if(unlockLeft<=0) {
+    document.getElementById('unlock-section').style.display='none';
+    document.getElementById('focus-stop-btn').style.display='block';
+    document.getElementById('focus-unlock-msg').textContent='✓ Push-ups complete. You earned the exit.';
+  }
+}
+
+function stopFocus(completed) {
+  clearInterval(focusTimer);
+  document.getElementById('focus-locked').classList.remove('active');
+  document.getElementById('focus-display').textContent=fmtTime(focusDuration*60);
+  document.getElementById('focus-status-label').textContent=completed?'COMPLETE':'READY';
+  if(completed) { state.xp+=25; state.score=Math.min(100,state.score+3); saveState(); updateHeaderStats(); renderDashboard(); showToast('SESSION COMPLETE — +25 XP EARNED'); }
+  else { showToast('SESSION ENDED EARLY'); }
+}
+
+// ===== MODULES =====
+function openModule(name) { document.getElementById('modules-home').style.display='none'; document.getElementById('module-'+name).classList.add('active'); }
+function closeModule(name) { document.getElementById('modules-home').style.display='block'; document.getElementById('module-'+name).classList.remove('active'); }
+
+function logPhysique() {
+  const w=parseFloat(document.getElementById('phy-weight').value), bf=parseFloat(document.getElementById('phy-bf').value);
+  if(isNaN(w)||isNaN(bf)||w<=0||bf<=0) { showToast('ENTER VALID NUMBERS'); return; }
+  state.physiqueLogs.push({date:new Date().toLocaleDateString(),weight:w,bf:bf});
+  if(state.physiqueLogs.length>8) state.physiqueLogs.shift();
+  saveState(); renderPhysiqueLog(); showToast('LOGGED — KEEP SHOWING UP');
+}
+
+function renderPhysiqueLog() {
+  const logs=state.physiqueLogs;
+  const chart=document.getElementById('phy-chart'); const logEl=document.getElementById('phy-log');
+  if(!logs||!logs.length){chart.innerHTML='<div style="color:var(--text3);font-family:var(--font-mono);font-size:0.7rem;margin:auto;">No data yet</div>'; logEl.innerHTML=''; return;}
+  const maxW=Math.max(...logs.map(l=>l.weight));
+  chart.innerHTML=logs.map(l=>`<div class="chart-bar" style="height:${Math.round((l.weight/maxW)*100)}%;"></div>`).join('');
+  logEl.innerHTML=logs.slice(-4).reverse().map(l=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.8rem;color:var(--text2);font-family:var(--font-mono);">
+      <span>${l.date}</span><span>${l.weight}kg / ${l.bf}% BF</span>
+    </div>`).join('');
+}
+
+function selectOutfit(type,val,el) {
+  outfitSel[type]=val;
+  el.closest('div[id]').querySelectorAll('.outfit-option').forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function rateOutfit() {
+  if(!outfitSel.fit||!outfitSel.color){showToast('SELECT BOTH OPTIONS');return;}
+  const combos={
+    'good-good':'Sharp. The fit is right and the colors work together. This is how you walk into rooms differently. Maintain this standard and raise it.',
+    'good-bad':'Good cut, weak color execution. A well-fitted outfit in clashing colors undermines the whole look. Learn neutral palettes — white, black, navy, grey — and build from there.',
+    'ok-good':'The colors save you. But the fit needs attention. Get your clothes tailored. Even cheap clothes look expensive when they fit correctly.',
+    'ok-bad':'Average across the board. You are blending in, which is a choice. Make a different one. Start with fit.',
+    'bad-good':'Colors help, but the fit is costing you credibility. Baggy clothes signal you stopped caring. Fix the fit first — everything else follows.',
+    'bad-bad':'This is actively costing you. People form first impressions in milliseconds. Your appearance is a signal you are broadcasting at all times. Right now it says you are not serious.'
+  };
+  document.getElementById('outfit-result').innerHTML=`
+    <div class="feedback-result"><div class="feedback-result-label">⚡ COACH ASSESSMENT</div>
+    <div class="feedback-result-text">${combos[outfitSel.fit+'-'+outfitSel.color]}</div></div>`;
+}
+
+function renderPostureChecks() {
+  document.getElementById('posture-list').innerHTML=POSTURE_CHECKS.map((c,i)=>`
+    <div class="checklist-item ${state.postureChecks[i]?'checked':''}" onclick="togglePosture(${i},this)">
+      <div class="check-box">${state.postureChecks[i]?'✓':''}</div>
+      <div style="font-size:0.9rem;">${c}</div>
+    </div>`).join('');
+  updatePostureResult();
+}
+
+function togglePosture(idx,el) {
+  state.postureChecks[idx]=!state.postureChecks[idx];
+  el.classList.toggle('checked',!!state.postureChecks[idx]);
+  el.querySelector('.check-box').textContent=state.postureChecks[idx]?'✓':'';
+  saveState(); updatePostureResult();
+}
+
+function updatePostureResult() {
+  const done=Object.values(state.postureChecks).filter(Boolean).length;
+  const msgs=['No checks done. Adjust your posture right now, wherever you are.','One item. You are more aware than before. That is step one.','Two items. Getting there. Keep going.','Halfway. Your body language is improving.','Strong. Most men have zero posture awareness.','Almost complete. Check that last item.','Optimal posture protocol complete. This is how discipline looks from the outside.'];
+  document.getElementById('posture-result').innerHTML=`
+    <div class="ai-feedback-box" style="margin:0;">
+      <div class="ai-feedback-label">POSTURE SCORE: ${Math.round((done/POSTURE_CHECKS.length)*100)}%</div>
+      <div class="ai-feedback-text">${msgs[Math.min(done,msgs.length-1)]}</div>
+    </div>`;
+}
+
+function renderVoicePhrases() {
+  document.getElementById('voice-phrases').innerHTML=VOICE_PHRASES.map(p=>`
+    <div class="voice-phrase">
+      <div class="voice-phrase-text">${p.text}</div>
+      <div class="voice-phrase-tip">${p.tip}</div>
+    </div>`).join('');
+}
+
+function renderLeaderboard() {
+  const userLevel=getLevelFromXP(state.xp); const userRank=getRankFromLevel(userLevel);
+  const all=[...LEADERBOARD_FAKES,{name:'YOU',initials:'YOU',level:userLevel,xp:state.xp,badge:userRank.name,isYou:true}].sort((a,b)=>b.xp-a.xp);
+  const gold=['#ffd700','#c0c0c0','#cd7f32'];
+  document.getElementById('leaderboard-list').innerHTML=all.map((u,i)=>`
+    <div class="lb-row ${u.isYou?'you':''}">
+      <div class="lb-rank" style="${i<3?'color:'+gold[i]+';':''}">${i+1}</div>
+      <div class="lb-avatar" style="${u.isYou?'background:rgba(232,255,0,0.15);color:var(--accent);':''}">${u.initials}</div>
+      <div class="lb-info">
+        <div class="lb-name">${u.name}${u.isYou?' ← YOU':''}</div>
+        <div class="lb-badge">LVL ${u.level} · ${u.badge}</div>
+      </div>
+      <div class="lb-xp">${u.xp} XP</div>
+    </div>`).join('');
+}
+
+// ===== NAVIGATION =====
+function switchTab(name,btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active'); btn.classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='habits') renderHabits();
+  if(name==='leaderboard') renderLeaderboard();
+  if(name==='modules') renderPhysiqueLog();
+}
+
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ===== BOOT =====
+loadState();
+if(state.onboarded) { switchScreen('main-app'); initApp(); }
+else { switchScreen('onboarding'); initOnboarding(); }
+</script>
+</body>
+</html>
